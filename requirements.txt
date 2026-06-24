@@ -1,0 +1,6 @@
+# Crear requirements.txt
+@"
+Django==5.0.6
+django-extensions==3.2.3
+python-dotenv==1.0.1
+"@ | Out-File -FilePath "requirements.txt" -Encoding UTF8

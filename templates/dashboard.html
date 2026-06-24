@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p>Bienvenido, <strong>{{ user.get_full_name|default:user.username }}</strong></p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-person"></i> Usuarios</h5>
+                <p class="display-4">{{ total_users }}</p>
+                <p class="card-text">Total de usuarios registrados</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-person-check"></i> Perfil</h5>
+                <p class="display-6">{{ profile.dni|default:"No configurado" }}</p>
+                <p class="card-text">DNI del usuario</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-clock"></i> Edad</h5>
+                <p class="display-6">{{ profile.age|default:"No definida" }}</p>
+                <p class="card-text">Edad del usuario</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="bi bi-clock-history"></i> Actividad Reciente</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                    <div class="list-group">
+                        {% for log in recent_activities %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        <span class="badge bg-{% if log.action == 'LOGIN' %}success{% elif log.action == 'LOGOUT' %}danger{% elif log.action == 'CREATE' %}info{% else %}secondary{% endif %}">
+                                            {{ log.get_action_display }}
+                                        </span>
+                                        {{ log.resource }}
+                                    </h6>
+                                    <small>{{ log.created_at|date:"d/m/Y H:i" }}</small>
+                                </div>
+                                <p class="mb-1">
+                                    <i class="bi bi-person"></i> 
+                                    {% if log.user %}{{ log.user.username }}{% else %}Anónimo{% endif %}
+                                </p>
+                                {% if log.details %}
+                                    <small class="text-muted">
+                                        Detalles: 
+                                        {% for key, value in log.details.items %}
+                                            {{ key }}: {{ value }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No hay actividad reciente.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
